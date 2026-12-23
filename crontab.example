@@ -1,0 +1,13 @@
+# 定时任务示例（按实际用户和目录调整路径）
+# flock 用于防止同一个节点被重复启动多个采集进程
+
+# 服务端（与采集端可部署在同一台机器）
+* * * * * /usr/bin/flock -n /tmp/server-monitor-server.lock /usr/bin/python3 -u /opt/server-monitor/server.py >>/opt/server-monitor/server.log 2>&1
+
+# 客户端采集端
+* * * * * /usr/bin/flock -n /tmp/server-monitor-agent.lock /usr/bin/python3 -u /opt/server-monitor/agent.py >>/opt/server-monitor/agent.log 2>&1
+
+# 自定义服务端地址与节点名（可选）
+# * * * * * MONITOR_SERVER=http://<server-ip>:8000 MONITOR_ID=node-01 /usr/bin/flock -n /tmp/server-monitor-agent.lock /usr/bin/python3 -u /opt/server-monitor/agent.py >>/opt/server-monitor/agent.log 2>&1
+
+# 安装：crontab -e，或 crontab -l > /tmp/mycron && cat /tmp/mycron crontab.example | grep -v '^#' | crontab -
